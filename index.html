@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apna Study AI - Flutter UI Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .phone-frame {
+            background: #2D2D3A;
+            padding: 15px;
+            border-radius: 30px;
+        }
+
+        .screen {
+            background: #F8F9FA;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: 700px;
+            position: relative;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            background: #2D2D3A;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            min-height: 700px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .app-icon {
+            width: 120px;
+            height: 120px;
+            background: #6C63FF;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(108, 99, 255, 0.4);
+            animation: scaleIn 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .app-icon svg {
+            width: 60px;
+            height: 60px;
+            fill: white;
+        }
+
+        .app-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin-top: 30px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .app-tagline {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 10px;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        /* Onboarding Screen */
+        .onboarding-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            min-height: 700px;
+            padding: 20px;
+        }
+
+        .onboarding-screen.active {
+            display: flex;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .skip-btn {
+            align-self: flex-end;
+            color: #6C63FF;
+            font-weight: 600;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px 15px;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 30px;
+        }
+
+        .illustration {
+            width: 200px;
+            height: 200px;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .illustration svg {
+            width: 100px;
+            height: 100px;
+            fill: #6C63FF;
+        }
+
+        .slide-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2D2D3A;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 16px;
+            color: #8E8E93;
+            line-height: 1.5;
+        }
+
+        .page-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .indicator {
+            height: 8px;
+            background: rgba(108, 99, 255, 0.3);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            width: 24px;
+            background: #6C63FF;
+        }
+
+        .indicator:not(.active) {
+            width: 8px;
+        }
+
+        .nav-button {
+            width: 100%;
+            height: 56px;
+            background: #6C63FF;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .nav-button:hover {
+            background: #5549CC;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            min-height: 700px;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .login-screen.active {
+            display: flex;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .login-illustration {
+            height: 250px;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.1), rgba(255, 101, 132, 0.1));
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0 40px 0;
+        }
+
+        .login-icon {
+            width: 100px;
+            height: 100px;
+            background: #6C63FF;
+            border-radius: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .login-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        .floating-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .floating-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .floating-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .login-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2D2D3A;
+            text-align: center;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: #8E8E93;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .google-btn {
+            width: 100%;
+            height: 56px;
+            background: white;
+            border: none;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2D2D3A;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .google-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .google-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(108, 99, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .terms-text {
+            font-size: 12px;
+            color: #8E8E93;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .terms-text a {
+            color: #6C63FF;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Hide slides by default */
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="phone-frame">
+            <div class="screen">
+                <!-- Splash Screen -->
+                <div class="splash-screen" id="splash">
+                    <div class="app-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z" />
+                        </svg>
+                    </div>
+                    <div class="app-title">Apna Study AI</div>
+                    <div class="app-tagline">Learn Smarter, Faster</div>
+                </div>
+
+                <!-- Onboarding Screen -->
+                <div class="onboarding-screen" id="onboarding">
+                    <button class="skip-btn" onclick="goToLogin()">Skip</button>
+
+                    <div class="slide-content">
+                        <div id="slide1" class="slide active">
+                            <div class="illustration">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12,6A3,3 0 0,0 9,9A3,3 0 0,0 12,12A3,3 0 0,0 15,9A3,3 0 0,0 12,6M6,8.17A2.5,2.5 0 0,0 3.5,10.67A2.5,2.5 0 0,0 6,13.17C6.88,13.17 7.65,12.71 8.09,12.03C7.42,11.18 7,10.15 7,9C7,8.8 7,8.6 7.04,8.4C6.72,8.25 6.37,8.17 6,8.17M18,8.17C17.63,8.17 17.28,8.25 16.96,8.4C17,8.6 17,8.8 17,9C17,10.15 16.58,11.18 15.91,12.03C16.35,12.71 17.12,13.17 18,13.17A2.5,2.5 0 0,0 20.5,10.67A2.5,2.5 0 0,0 18,8.17M12,14C10,14 6,15 6,17V19H18V17C18,15 14,14 12,14M4.67,14.97C3,15.26 1,16.04 1,17.33V19H4V17C4,16.22 4.29,15.53 4.67,14.97M19.33,14.97C19.71,15.53 20,16.22 20,17V19H23V17.33C23,16.04 21,15.26 19.33,14.97Z" />
+                                </svg>
+                            </div>
+                            <div class="slide-title">Learn Smarter, Faster</div>
+                            <div class="slide-subtitle">Access AI-powered study tools designed to boost your learning efficiency</div>
+                        </div>
+
+                        <div id="slide2" class="slide">
+                            <div class="illustration">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z" />
+                                </svg>
+                            </div>
+                            <div class="slide-title">AI-Powered Notes & Solutions</div>
+                            <div class="slide-subtitle">Get instant solutions and smart notes generated by advanced AI technology</div>
+                        </div>
+
+                        <div id="slide3" class="slide">
+                            <div class="illustration">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2M7,9H9V11H7V9M11,9H13V11H11V9M15,9H17V11H15V9Z" />
+                                </svg>
+                            </div>
+                            <div class="slide-title">Your Personal Study Partner</div>
+                            <div class="slide-subtitle">Customize your learning experience with personalized recommendations</div>
+                        </div>
+                    </div>
+
+                    <div class="page-indicators">
+                        <div class="indicator active" id="indicator1"></div>
+                        <div class="indicator" id="indicator2"></div>
+                        <div class="indicator" id="indicator3"></div>
+                    </div>
+
+                    <button class="nav-button" id="nextBtn" onclick="nextSlide()">Next</button>
+                </div>
+
+                <!-- Login Screen -->
+                <div class="login-screen" id="login">
+                    <div class="login-illustration">
+                        <div class="login-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z" />
+                            </svg>
+                        </div>
+                        <div class="floating-icons">
+                            <div class="floating-icon" style="background: rgba(255, 101, 132, 0.2);">
+                                <svg viewBox="0 0 24 24" style="fill: #FF6584;">
+                                    <path d="M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z" />
+                                </svg>
+                            </div>
+                            <div class="floating-icon" style="background: rgba(108, 99, 255, 0.2);">
+                                <svg viewBox="0 0 24 24" style="fill: #6C63FF;">
+                                    <path d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M16.59,7.58L10,14.17L7.41,11.59L6,13L10,17L18,9L16.59,7.58Z" />
+                                </svg>
+                            </div>
+                            <div class="floating-icon" style="background: rgba(255, 167, 38, 0.2);">
+                                <svg viewBox="0 0 24 24" style="fill: #FFA726;">
+                                    <path d="M5,16L3,5L8.5,10L12,4L15.5,10L21,5L19,16H5M19,19A1,1 0 0,1 18,20H6A1,1 0 0,1 5,19V18H19V19Z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="login-title">Welcome to<br>Apna Study AI</div>
+                    <div class="login-subtitle">Sign in to continue your learning journey</div>
+
+                    <button class="google-btn" onclick="handleGoogleSignIn()">
+                        <div class="google-icon">G</div>
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <div class="terms-text">
+                        By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+
+        // Auto transition from splash to onboarding
+        setTimeout(() => {
+            document.getElementById('splash').style.display = 'none';
+            document.getElementById('onboarding').classList.add('active');
+        }, 2500);
+
+        function nextSlide() {
+            if (currentSlide < 3) {
+                document.getElementById('slide' + currentSlide).classList.remove('active');
+                document.getElementById('indicator' + currentSlide).classList.remove('active');
+
+                currentSlide++;
+
+                document.getElementById('slide' + currentSlide).classList.add('active');
+                document.getElementById('indicator' + currentSlide).classList.add('active');
+
+                if (currentSlide === 3) {
+                    document.getElementById('nextBtn').textContent = 'Get Started';
+                    document.getElementById('nextBtn').onclick = goToLogin;
+                    document.querySelector('.skip-btn').style.display = 'none';
+                }
+            }
+        }
+
+        function goToLogin() {
+            document.getElementById('onboarding').classList.remove('active');
+            document.getElementById('login').classList.add('active');
+        }
+
+        function handleGoogleSignIn() {
+            alert('Google Sign-In would be triggered here\n\nThis is a UI-only demo. Backend integration needed for actual authentication.');
+        }
+    </script>
+</body>
+</html>
